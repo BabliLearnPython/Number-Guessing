@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mera Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #1e1e2f;
+      color: white;
+      text-align: center;
+      padding-top: 50px;
+      margin: 0;
+    }
+
+    .card {
+      background-color: #2a2a40;
+      padding: 30px;
+      border-radius: 15px;
+      width: 360px;
+      margin: auto;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    button {
+      padding: 10px 16px;
+      font-size: 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      background-color: #4caf50;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    button:disabled {
+      background-color: #666;
+      cursor: not-allowed;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      width: 180px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    #message {
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffd700;
+      margin-top: 20px;
+    }
+
+    #history {
+      color: #bbb;
+      font-size: 14px;
+    }
+
+    #bestScore {
+      color: #00e5ff;
+      font-size: 14px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Number Guessing Game</h1>
+
+    <button onclick="startGame(20, 5)">Easy (1-20)</button>
+    <button onclick="startGame(100, 7)">Medium (1-100)</button>
+    <button onclick="startGame(1000, 10)">Hard (1-1000)</button>
+
+    <br><br>
+
+    <input type="number" id="userInput" placeholder="Number likhein" disabled>
+    <button id="guessBtn" onclick="checkGuess()" disabled>Guess</button>
+
+    <p id="message">Choose any button</p>
+    <p id="attempts">Attempts left: 0</p>
+    <p id="history"></p>
+    <p id="bestScore"></p>
+  </div>
+
+  <script>
+    let secretNumber;
+    let maxNum;
+    let attemptsLeft;
+    let totalAttempts;
+    let pastGuesses = [];
+    let bestScore = null;
+
+    function startGame(max, tries) {
+      maxNum = max;
+      attemptsLeft = tries;
+      totalAttempts = tries;
+      secretNumber = Math.floor(Math.random() * maxNum) + 1;
+      pastGuesses = [];
+
+      document.getElementById("userInput").disabled = false;
+      document.getElementById("guessBtn").disabled = false;
+      document.getElementById("userInput").value = "";
+      document.getElementById("userInput").focus();
+
+      document.getElementById("message").textContent = "choose between 1 to " + maxNum + "!";
+      document.getElementById("attempts").textContent = "Attempts left: " + attemptsLeft;
+      document.getElementById("history").textContent = "";
+    }
+
+    function checkGuess() {
+      let user = Number(document.getElementById("userInput").value);
+      let msg = document.getElementById("message");
+
+      if (user < 1 || user > maxNum) {
+        msg.textContent = "choose only between 1 to " + maxNum + "!";
+        return;
+      }
+
+      if (pastGuesses.includes(user)) {
+        msg.textContent = "you guess this " + user + " before also!";
+        document.getElementById("userInput").value = "";
+        return;
+      }
+
+      pastGuesses.push(user);
+      attemptsLeft = attemptsLeft - 1;
+      document.getElementById("attempts").textContent = "Attempts left: " + attemptsLeft;
+      document.getElementById("history").textContent = "Your guesses: " + pastGuesses.join(", ");
+      document.getElementById("userInput").value = "";
+
+      if (user < secretNumber) {
+        msg.textContent = "Number chhota hai, bada sochein!";
+      } else if (user > secretNumber) {
+        msg.textContent = "Number bada hai, chhota sochein!";
+      } else {
+        let usedAttempts = totalAttempts - attemptsLeft;
+        msg.textContent = "Jeet gaye! Sahi number " + secretNumber + " tha!";
+        if (bestScore === null || usedAttempts < bestScore) {
+          bestScore = usedAttempts;
+          document.getElementById("bestScore").textContent = "Best Score: " + bestScore + " attempts";
+        }
+        endGame();
+        return;
+      }
+
+      if (attemptsLeft === 0) {
+        msg.textContent = "Game Over! Sahi number tha: " + secretNumber;
+        endGame();
+      }
+    }
+
+    function endGame() {
+      document.getElementById("userInput").disabled = true;
+      document.getElementById("guessBtn").disabled = true;
+    }
+
+    document.getElementById("userInput").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        checkGuess();
+      }
+    });
+  </script>
+
+</body>
+</html>
